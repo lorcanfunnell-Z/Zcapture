@@ -1,0 +1,12 @@
+{
+  "_about": "Food pieces scanned on their own (not the numbered chocolates: those come only from Maxime's Le chocolatier numerique). Edit this list, then run: python3 tools/build_data.py. Flavours marked 'to check' were guessed from website photos for the Studio.",
+  "pieces": [
+    { "key": "macaron", "name": "Macaron", "variants": ["Vanilla", "Raspberry", "Caramel", "Chocolate", "Coffee", "Pistachio"], "note": "Signature flavours, from the flavour card. Add the Temptation flavours here when known." },
+    { "key": "pate_de_fruits", "name": "Pâte de fruits", "variants": ["Cassis", "Abricot", "Framboise", "Citron", "Fraise"], "note": "Flavours to check against the real box." },
+    { "key": "rocher", "name": "Rocher", "variants": ["Dark", "Milk", "White"] },
+    { "key": "coeur", "name": "Cœur", "variants": ["Milk", "White", "Red", "Dark"], "note": "Colours to check against the real box." },
+    { "key": "orangette", "name": "Orangette", "variants": [] },
+    { "key": "gianduja", "name": "Gianduja", "variants": [] },
+    { "key": "chocamandine", "name": "Chocamandine", "variants": [] }
+  ]
+}
