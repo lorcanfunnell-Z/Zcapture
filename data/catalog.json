@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04 17:46",
+ "updated": "2026-12-04 20:05",
  "from": "library_from_app.json",
  "sections": [
   "Pieces",
@@ -2118,7 +2118,7 @@
    "group": "Pieces",
    "piece": "macaron",
    "sizekey": "piece_macaron",
-   "note": "Signature flavours, from the flavour card. Add the Temptation flavours here when known.",
+   "note": "Signature: Vanilla, Raspberry, Caramel, Chocolate, Coffee, Pistachio. Temptation: Blackcurrant, Lemon, Tonka Bean, Mango Passion, Pecan Nut, Rose. The Parisian zBoxes hold all twelve (zchocolat.com, 4 Dec 2026).",
    "plan": "food",
    "folder": "04 Personalisation Kit/Chocolates/Pieces/Macaron - Vanilla",
    "size": null
@@ -2131,7 +2131,7 @@
    "group": "Pieces",
    "piece": "macaron",
    "sizekey": "piece_macaron",
-   "note": "Signature flavours, from the flavour card. Add the Temptation flavours here when known.",
+   "note": "Signature: Vanilla, Raspberry, Caramel, Chocolate, Coffee, Pistachio. Temptation: Blackcurrant, Lemon, Tonka Bean, Mango Passion, Pecan Nut, Rose. The Parisian zBoxes hold all twelve (zchocolat.com, 4 Dec 2026).",
    "plan": "food",
    "folder": "04 Personalisation Kit/Chocolates/Pieces/Macaron - Raspberry",
    "size": null
@@ -2144,7 +2144,7 @@
    "group": "Pieces",
    "piece": "macaron",
    "sizekey": "piece_macaron",
-   "note": "Signature flavours, from the flavour card. Add the Temptation flavours here when known.",
+   "note": "Signature: Vanilla, Raspberry, Caramel, Chocolate, Coffee, Pistachio. Temptation: Blackcurrant, Lemon, Tonka Bean, Mango Passion, Pecan Nut, Rose. The Parisian zBoxes hold all twelve (zchocolat.com, 4 Dec 2026).",
    "plan": "food",
    "folder": "04 Personalisation Kit/Chocolates/Pieces/Macaron - Caramel",
    "size": null
@@ -2157,7 +2157,7 @@
    "group": "Pieces",
    "piece": "macaron",
    "sizekey": "piece_macaron",
-   "note": "Signature flavours, from the flavour card. Add the Temptation flavours here when known.",
+   "note": "Signature: Vanilla, Raspberry, Caramel, Chocolate, Coffee, Pistachio. Temptation: Blackcurrant, Lemon, Tonka Bean, Mango Passion, Pecan Nut, Rose. The Parisian zBoxes hold all twelve (zchocolat.com, 4 Dec 2026).",
    "plan": "food",
    "folder": "04 Personalisation Kit/Chocolates/Pieces/Macaron - Chocolate",
    "size": null
@@ -2170,7 +2170,7 @@
    "group": "Pieces",
    "piece": "macaron",
    "sizekey": "piece_macaron",
-   "note": "Signature flavours, from the flavour card. Add the Temptation flavours here when known.",
+   "note": "Signature: Vanilla, Raspberry, Caramel, Chocolate, Coffee, Pistachio. Temptation: Blackcurrant, Lemon, Tonka Bean, Mango Passion, Pecan Nut, Rose. The Parisian zBoxes hold all twelve (zchocolat.com, 4 Dec 2026).",
    "plan": "food",
    "folder": "04 Personalisation Kit/Chocolates/Pieces/Macaron - Coffee",
    "size": null
@@ -2183,9 +2183,87 @@
    "group": "Pieces",
    "piece": "macaron",
    "sizekey": "piece_macaron",
-   "note": "Signature flavours, from the flavour card. Add the Temptation flavours here when known.",
+   "note": "Signature: Vanilla, Raspberry, Caramel, Chocolate, Coffee, Pistachio. Temptation: Blackcurrant, Lemon, Tonka Bean, Mango Passion, Pecan Nut, Rose. The Parisian zBoxes hold all twelve (zchocolat.com, 4 Dec 2026).",
    "plan": "food",
    "folder": "04 Personalisation Kit/Chocolates/Pieces/Macaron - Pistachio",
+   "size": null
+  },
+  {
+   "key": "piece_macaron_blackcurrant",
+   "kind": "piece",
+   "name": "Macaron · Blackcurrant",
+   "section": "Pieces",
+   "group": "Pieces",
+   "piece": "macaron",
+   "sizekey": "piece_macaron",
+   "note": "Signature: Vanilla, Raspberry, Caramel, Chocolate, Coffee, Pistachio. Temptation: Blackcurrant, Lemon, Tonka Bean, Mango Passion, Pecan Nut, Rose. The Parisian zBoxes hold all twelve (zchocolat.com, 4 Dec 2026).",
+   "plan": "food",
+   "folder": "04 Personalisation Kit/Chocolates/Pieces/Macaron - Blackcurrant",
+   "size": null
+  },
+  {
+   "key": "piece_macaron_lemon",
+   "kind": "piece",
+   "name": "Macaron · Lemon",
+   "section": "Pieces",
+   "group": "Pieces",
+   "piece": "macaron",
+   "sizekey": "piece_macaron",
+   "note": "Signature: Vanilla, Raspberry, Caramel, Chocolate, Coffee, Pistachio. Temptation: Blackcurrant, Lemon, Tonka Bean, Mango Passion, Pecan Nut, Rose. The Parisian zBoxes hold all twelve (zchocolat.com, 4 Dec 2026).",
+   "plan": "food",
+   "folder": "04 Personalisation Kit/Chocolates/Pieces/Macaron - Lemon",
+   "size": null
+  },
+  {
+   "key": "piece_macaron_tonka_bean",
+   "kind": "piece",
+   "name": "Macaron · Tonka Bean",
+   "section": "Pieces",
+   "group": "Pieces",
+   "piece": "macaron",
+   "sizekey": "piece_macaron",
+   "note": "Signature: Vanilla, Raspberry, Caramel, Chocolate, Coffee, Pistachio. Temptation: Blackcurrant, Lemon, Tonka Bean, Mango Passion, Pecan Nut, Rose. The Parisian zBoxes hold all twelve (zchocolat.com, 4 Dec 2026).",
+   "plan": "food",
+   "folder": "04 Personalisation Kit/Chocolates/Pieces/Macaron - Tonka Bean",
+   "size": null
+  },
+  {
+   "key": "piece_macaron_mango_passion",
+   "kind": "piece",
+   "name": "Macaron · Mango Passion",
+   "section": "Pieces",
+   "group": "Pieces",
+   "piece": "macaron",
+   "sizekey": "piece_macaron",
+   "note": "Signature: Vanilla, Raspberry, Caramel, Chocolate, Coffee, Pistachio. Temptation: Blackcurrant, Lemon, Tonka Bean, Mango Passion, Pecan Nut, Rose. The Parisian zBoxes hold all twelve (zchocolat.com, 4 Dec 2026).",
+   "plan": "food",
+   "folder": "04 Personalisation Kit/Chocolates/Pieces/Macaron - Mango Passion",
+   "size": null
+  },
+  {
+   "key": "piece_macaron_pecan_nut",
+   "kind": "piece",
+   "name": "Macaron · Pecan Nut",
+   "section": "Pieces",
+   "group": "Pieces",
+   "piece": "macaron",
+   "sizekey": "piece_macaron",
+   "note": "Signature: Vanilla, Raspberry, Caramel, Chocolate, Coffee, Pistachio. Temptation: Blackcurrant, Lemon, Tonka Bean, Mango Passion, Pecan Nut, Rose. The Parisian zBoxes hold all twelve (zchocolat.com, 4 Dec 2026).",
+   "plan": "food",
+   "folder": "04 Personalisation Kit/Chocolates/Pieces/Macaron - Pecan Nut",
+   "size": null
+  },
+  {
+   "key": "piece_macaron_rose",
+   "kind": "piece",
+   "name": "Macaron · Rose",
+   "section": "Pieces",
+   "group": "Pieces",
+   "piece": "macaron",
+   "sizekey": "piece_macaron",
+   "note": "Signature: Vanilla, Raspberry, Caramel, Chocolate, Coffee, Pistachio. Temptation: Blackcurrant, Lemon, Tonka Bean, Mango Passion, Pecan Nut, Rose. The Parisian zBoxes hold all twelve (zchocolat.com, 4 Dec 2026).",
+   "plan": "food",
+   "folder": "04 Personalisation Kit/Chocolates/Pieces/Macaron - Rose",
    "size": null
   },
   {
