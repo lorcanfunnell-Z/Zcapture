@@ -2,7 +2,7 @@
    The app guides the capture and names the files. The 3D model is built later on the Mac (mac/), then brought into Blender.
    Nothing here goes to any server: shots stay on the phone (IndexedDB) until they are shared to the Mac by AirDrop. */
 'use strict';
-const VERSION = 'zcapture-1.0';
+const VERSION = 'zcapture-1.1';
 const C = window.ZC || { items: [], sections: [] };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -74,7 +74,7 @@ const SETUP_TIPS = {
   box: ['Soft, even light: by a window with no direct sun, or in a light box. No flash, no torch. Glossy black boxes are the hardest: avoid lamps that make a bright stripe on them.',
     'Put the box on a printed page (a newspaper is ideal) on a clear table, with room to walk all round it.',
     'Close the box properly. Wipe fingerprints and dust off it.',
-    'No client logo or client text on anything you scan: use a plain box or one with a made-up name.',
+    'If the box carries a client\'s logo or text, the scans stay in-house: they go only to the Mac, never online.',
     'Clean the camera lens.']
 };
 
@@ -176,7 +176,7 @@ function home() {
   header(false);
   const prods = C.items.filter(i => i.kind === 'product' && !i.offsite), pcs = C.items.filter(i => i.kind === 'piece');
   const cap = list => list.filter(i => ['done', 'sent'].includes(status(i).cls)).length;
-  const tabs = ['Pieces', 'Year-round', 'Occasions'];
+  const tabs = ['Pieces', 'Year-round', 'Occasions', 'Test'];
   const q = state.q.trim().toLowerCase();
   let items = C.items.filter(i => i.group === state.tab || (state.tab === 'Pieces' && i.kind === 'piece'));
   if (q) { const ws = q.split(/\s+/); items = C.items.filter(i => { const t = (i.name + ' ' + i.section).toLowerCase(); return ws.every(w => t.includes(w)); }); }

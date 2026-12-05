@@ -69,7 +69,15 @@ def load_items(nacrol):
                 'group': 'Pieces', 'piece': pc['key'], 'sizekey': 'piece_' + pc['key'], 'note': pc.get('note'), 'plan': 'food',
                 'folder': '04 Personalisation Kit/Chocolates/Pieces/%s' % safe(pc['name'] + (' - ' + v if v else ''))
             })
-    return items, ['Pieces'] + order, src
+    tp = os.path.join(DATA, 'tests.json')
+    if os.path.exists(tp):
+        base = {i['key']: i for i in items}
+        for t in json.load(open(tp, encoding='utf-8'))['tests']:
+            b = base.get(t['base'], {})
+            items.append({'key': t['key'], 'kind': 'test', 'name': t['name'], 'section': 'Test', 'group': 'Test', 'fam': b.get('fam'),
+                          'url': b.get('url'), 'holds': b.get('holds'), 'plan': t.get('plan', 'box'), 'sizekey': t['base'],
+                          'note': t.get('note'), 'folder': t['folder']})
+    return items, ['Pieces'] + order + ['Test'], src
 
 
 def read_sizes():
@@ -85,7 +93,7 @@ def size_rows_for(items):
     out, seen = [], set()
     for it in items:
         k = it.get('sizekey', it['key'])
-        if k in seen:
+        if k in seen or it['kind'] == 'test':
             continue
         seen.add(k)
         out.append({'key': k, 'kind': it['kind'], 'section': it['section'],
@@ -182,8 +190,8 @@ def main():
     json.dump(cat, open(os.path.join(DATA, 'catalog.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     open(os.path.join(DATA, 'catalog.js'), 'w', encoding='utf-8').write(
         '/* Written by tools/build_data.py. Do not edit by hand. */\nwindow.ZC = ' + json.dumps(cat, ensure_ascii=False) + ';\n')
-    n_p = sum(1 for i in items if i['kind'] == 'product'); n_s = sum(1 for i in items if i['size'])
-    print('Catalog: %d products, %d pieces, %d with a size. Rows in sizes.csv: %d.' % (n_p, len(items) - n_p, n_s, len(base_rows)))
+    n_p = sum(1 for i in items if i['kind'] == 'product'); n_t = sum(1 for i in items if i['kind'] == 'test'); n_s = sum(1 for i in items if i['size'])
+    print('Catalog: %d products, %d pieces, %d tests, %d with a size. Rows in sizes.csv: %d.' % (n_p, len(items) - n_p - n_t, n_t, n_s, len(base_rows)))
 
 
 if __name__ == '__main__':

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04 20:05",
+ "updated": "2026-12-05 20:57",
  "from": "library_from_app.json",
  "sections": [
   "Pieces",
@@ -21,7 +21,8 @@
   "Ramadan",
   "Lunar New Year",
   "Hanukkah",
-  "2026 Selection"
+  "2026 Selection",
+  "Test"
  ],
  "items": [
   {
@@ -2459,6 +2460,21 @@
    "note": null,
    "plan": "food",
    "folder": "04 Personalisation Kit/Chocolates/Pieces/Chocamandine",
+   "size": null
+  },
+  {
+   "key": "test_saphir_box",
+   "kind": "test",
+   "name": "Sapphire · test box",
+   "section": "Test",
+   "group": "Test",
+   "fam": "mah",
+   "url": "https://www.zchocolat.com/luxurious-mahogany-gifts/229-sapphire.html",
+   "holds": "Mahogany Gift Box, 15 Fine Chocolates",
+   "plan": "box",
+   "sizekey": "saphir",
+   "note": "Test run of zCapture on a real Sapphire (Mahogany, 15 chocolates) with a client's logo on it. The scans go only to the Mac, never online.",
+   "folder": "03 Products/1 Year-round/Mahogany/Saphir/Test box",
    "size": null
   }
  ]

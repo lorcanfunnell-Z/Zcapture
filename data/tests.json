@@ -1,0 +1,8 @@
+{
+  "_about": "Test runs shown in the app's Test tab. Public on GitHub: never put a client's name here. A test uses the sizes of the product it is a copy of (base).",
+  "tests": [
+    { "key": "test_saphir_box", "name": "Sapphire · test box", "base": "saphir", "plan": "box",
+      "folder": "03 Products/1 Year-round/Mahogany/Saphir/Test box",
+      "note": "Test run of zCapture on a real Sapphire (Mahogany, 15 chocolates) with a client's logo on it. The scans go only to the Mac, never online." }
+  ]
+}
