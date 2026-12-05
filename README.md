@@ -30,6 +30,7 @@ Read `HOW-TO-SCAN.md` before the first scan.
 | `mac/zc_build.swift` | The 3D builder (Apple's PhotogrammetrySession). Compiled the first time `zCapture.command` runs. |
 | `mac/zCapture.command` | The one double-click that runs all of the Mac side. |
 | NACROL `02 Blender World/scripts/zcapture_import.py` | The Blender step (lives with the other NACROL Blender scripts). |
+| `print/zcapture-scan-mat-A4.pdf` | The A4 scan mat to print (made by `tools/make_scan_mat.py`). |
 | `vendor/jszip-3.10.1.min.js` | JSZip 3.10.1, pinned: makes the zip when AirDrop is not possible. |
 
 ## Everyday jobs

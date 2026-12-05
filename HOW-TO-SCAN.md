@@ -10,7 +10,7 @@ About 5 minutes per piece, 10 per box, plus the Mac's time.
 ## Set up
 
 - **Light:** soft and even. Near a window with no direct sun, or in a light box. No flash, no torch, no hard lamp.
-- **Surface:** a printed page (newspaper is ideal) on the table. The Mac uses the print to follow the camera.
+- **Surface:** the zCapture scan mat (`print/zcapture-scan-mat-A4.pdf`, printed at 100% on matte paper; page 2 goes beside it for big boxes), or any busy matte print such as a magazine page. The Mac uses the print to follow the camera. No plain, glossy or checkerboard surfaces.
 - **Small pieces** (macaron, pâte de fruits, rocher...): on a small stand, like an upturned glass or egg cup, on the
   newspaper, so the camera sees right down to the bottom edge. Gloves or tongs.
 - **Boxes:** closed, wiped clean, room to walk all round. No client logo or text on it.
