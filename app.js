@@ -2,7 +2,7 @@
    The app guides the capture and names the files. The 3D model is built later on the Mac (mac/), then brought into Blender.
    Nothing here goes to any server: shots stay on the phone (IndexedDB) until they are shared to the Mac by AirDrop. */
 'use strict';
-const VERSION = 'zcapture-1.1';
+const VERSION = 'zcapture-1.2';
 const C = window.ZC || { items: [], sections: [] };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -34,7 +34,28 @@ const DB = (() => {
   };
 })();
 let SHOTS = [];                               // cache of every stored shot (records, blobs included)
-async function refresh() { try { SHOTS = await DB.all(); } catch (e) { SHOTS = []; toast('This phone is blocking storage: send each scan before closing the app.'); } }
+/* Safari on iPhone sometimes refuses to save a camera file in its storage (a known WebKit bug, worst in home-screen apps).
+   So every shot is first kept in memory for this session, then saved if the phone allows: as taken, else as a copy,
+   else only its details (the file then lives in memory until it is sent, and the app says so). */
+const MEM = new Map();
+async function save(r) {
+  MEM.set(r.id, r);
+  try { await DB.put(r); return 'saved'; } catch (e1) {
+    if (r.blob && r.blob.size < 300 * 1048576) {
+      try { const copy = new Blob([await r.blob.arrayBuffer()], { type: r.blob.type || r.mime || '' }); await DB.put({ ...r, blob: copy }); return 'copy'; } catch (e2) {}
+    }
+    try { await DB.put({ ...r, blob: null }); } catch (e3) {}
+    return 'memory';
+  }
+}
+async function forget(id) { MEM.delete(id); try { await DB.del(id); } catch (e) {} }
+async function refresh() {
+  let rows = []; try { rows = await DB.all(); } catch (e) {}
+  const byId = new Map(rows.map(r => [r.id, r]));
+  for (const [id, r] of MEM) byId.set(id, r);
+  /* a shot whose file the phone did not keep, from an earlier session: counted as not taken */
+  SHOTS = [...byId.values()].map(r => (r.route !== 'camera' && !r.blob) ? { ...r, lost: true } : r);
+}
 
 /* ---------- what to capture ---------- */
 const CIRCLE = (n, level, title, angle, extra) => ({ id: 'c' + n, type: 'video', need: true, title, short: title, angle,
@@ -80,7 +101,7 @@ const SETUP_TIPS = {
 
 const planFor = it => PLAN[it.plan].map(id => SHOT[id]);
 const sid = (it, id) => it.key + '|' + id;
-const shotsOf = it => SHOTS.filter(s => s.item === it.key);
+const shotsOf = it => SHOTS.filter(s => s.item === it.key && !s.lost);
 const need = it => planFor(it).filter(s => s.need);
 function status(it) {
   const mine = shotsOf(it), req = need(it), have = req.filter(s => mine.some(m => m.shot === s.id)).length, unsent = mine.filter(m => !m.sent).length;
@@ -123,6 +144,7 @@ async function imageMeta(blob) { try { const b = await createImageBitmap(blob); 
 function checks(rec) {
   const out = [];
   if (rec.route === 'camera') { out.push(['ok', 'Noted. Record it in the Camera app, then AirDrop the video from Photos with the rest. The Mac matches it by the time it was recorded.']); return out; }
+  if (rec.kept === 'memory') out.push(['warn', '<b>This iPhone would not save the file</b>, so it is kept only while the app stays open. Send it to the Mac before closing the app.']);
   const short = Math.min(rec.w || 0, rec.h || 0);
   if (rec.type === 'video') {
     if (!short) out.push(['warn', 'Could not read this video\'s size. It is kept; the Mac will check it.']);
@@ -232,6 +254,7 @@ function item(key) {
     </dl>
     ${it.plan === 'box' ? '<p class="small muted">The 3D scan gives the box its real look. The clean box that opens is built in Blender from its sizes, so the sizes table must have this box before it is built.</p>' : ''}
     <div class="btns"><button class="btn" id="start">${mine.length ? 'Continue scans' : 'Take scans'}</button></div>
+    ${mine.some(m => !m.sent && m.kept === 'memory') ? '<div class="check warn"><b>Some shots are only kept while the app stays open</b> (this iPhone would not save them). Send to Mac before closing the app.</div>' : ''}
     <h2>Shots</h2>
     <div class="shots">${plan.map(s => shotRow(it, s, mine)).join('')}</div>
     ${mine.length ? `<div class="btns two"><button class="btn quiet" id="clear">Remove from phone</button><button class="btn quiet" id="zip">Download as zip</button></div>` : ''}`;
@@ -287,17 +310,18 @@ function scan(key, step) {
     const done = busy('Checking…');
     try {
       const meta = s.type === 'video' ? await videoMeta(f) : await imageMeta(f);
+      try { navigator.storage && navigator.storage.persist && await navigator.storage.persist(); } catch (e) {}
       const r = { id: sid(it, s.id), item: it.key, shot: s.id, type: s.type, route: 'app', blob: f, mime: f.type, orig: f.name, size: f.size, ...meta, at: Date.now(), sent: false };
-      await DB.put(r); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+      r.kept = await save(r);
       await refresh(); scan(key, step); window.scrollTo(0, document.body.scrollHeight);
-    } catch (e) { toast('Could not keep this file on the phone (' + (e && e.name || 'error') + '). Send what you have, then retake.'); }
+    } catch (e) { toast('Something went wrong reading this file (' + (e && (e.name + ': ' + e.message) || 'error') + '). Please take it again.'); }
     finally { done(); }
   };
   const tk = $('#take'); if (tk) tk.onclick = () => take(false);
   const lb = $('#lib'); if (lb) lb.onclick = () => take(true);
   const cm = $('#cam'); if (cm) cm.onclick = async () => {
     const t0 = LS.get('t0.' + sid(it, s.id), Date.now() - 120000);
-    await DB.put({ id: sid(it, s.id), item: it.key, shot: s.id, type: 'video', route: 'camera', from: t0, to: Date.now(), size: 0, at: Date.now(), sent: false });
+    await save({ id: sid(it, s.id), item: it.key, shot: s.id, type: 'video', route: 'camera', from: t0, to: Date.now(), size: 0, at: Date.now(), sent: false });
     await refresh(); scan(key, step);
   };
   const nx = $('#next'); if (nx) nx.onclick = nextStep;
@@ -329,7 +353,7 @@ function filesFor(items) {
   return files;
 }
 async function markSent(items) {
-  for (const it of items) { for (const m of shotsOf(it).filter(m => !m.sent)) { m.sent = true; await DB.put(m); } LS.set('sent.' + it.key, Date.now()); }
+  for (const it of items) { for (const m of shotsOf(it).filter(m => !m.sent)) { m.sent = true; await save(m); } LS.set('sent.' + it.key, Date.now()); }
   await refresh();
 }
 async function send(items) {
@@ -361,9 +385,9 @@ async function zip(items) {
   finally { done(); }
 }
 async function clearItem(it) {
-  const mine = shotsOf(it), unsent = mine.filter(m => !m.sent).length;
+  const mine = SHOTS.filter(m => m.item === it.key), unsent = mine.filter(m => !m.sent && !m.lost).length;
   if (!confirm(unsent ? `${unsent} shot(s) of ${it.name} have NOT been sent yet. Remove them from this phone anyway?` : `Remove the sent shots of ${it.name} from this phone? (They are on the Mac.)`)) return;
-  for (const m of mine) await DB.del(m.id);
+  for (const m of mine) await forget(m.id);
   await refresh(); render(); toast('Removed from the phone.');
 }
 
