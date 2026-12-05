@@ -66,7 +66,7 @@ Pieces go to `04 Personalisation Kit/Chocolates/Pieces/<Piece - Flavour>/scans/.
 
 ## Known limits (Dec 2026)
 
-- Safari may make videos recorded through a web page smaller. The app shows each video's quality; if it is low, switch the
+- **Tested 5 Dec 2026 on an iPhone 15 Pro: videos recorded inside Safari came out 360 × 480, too small for 3D. The Camera app route is therefore the default.** Safari makes videos recorded through a web page smaller. The app shows each video's quality; if it is low, switch the
   phone to the **Camera app route** (Settings at the bottom of the app's home page): videos are recorded in the iPhone
   Camera app at full quality, AirDropped from Photos, and the Mac matches each one to its circle by recording time.
 - A scan is a solid shape: it cannot open. Boxes that open are built in Blender from the sizes.

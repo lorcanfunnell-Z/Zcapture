@@ -2,7 +2,7 @@
    The app guides the capture and names the files. The 3D model is built later on the Mac (mac/), then brought into Blender.
    Nothing here goes to any server: shots stay on the phone (IndexedDB) until they are shared to the Mac by AirDrop. */
 'use strict';
-const VERSION = 'zcapture-1.2';
+const VERSION = 'zcapture-1.3';
 const C = window.ZC || { items: [], sections: [] };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -15,7 +15,8 @@ const LS = {
   set(k, v) { try { localStorage.setItem('zc.' + k, JSON.stringify(v)); } catch (e) {} }
 };
 /* video route: 'app' = record inside this app (one tap, quality checked); 'camera' = record in the iPhone Camera app (always full quality) */
-const route = () => LS.get('route', 'app');
+/* Default 'camera' since the first real test (5 Dec 2026, iPhone 15 Pro): videos recorded inside Safari came out 360 x 480. */
+const route = () => LS.get('route', 'camera');
 
 /* ---------- storage: one record per shot, kept until sent and cleared ---------- */
 const DB = (() => {
