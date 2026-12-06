@@ -1,8 +1,21 @@
 {
   "_about": "Test runs shown in the app's Test tab. Public on GitHub: never put a client's name here. A test uses the sizes of the product it is a copy of (base).",
   "tests": [
-    { "key": "test_saphir_box", "name": "Sapphire · test box", "base": "saphir", "plan": "box",
+    {
+      "key": "test_saphir_box",
+      "name": "Sapphire · test box",
+      "base": "saphir",
+      "plan": "box",
       "folder": "03 Products/1 Year-round/Mahogany/Saphir/Test box",
-      "note": "Test run of zCapture on a real Sapphire (Mahogany, 15 chocolates) with a client's logo on it. The scans go only to the Mac, never online." }
+      "note": "Test run of zCapture on a real Sapphire (Mahogany, 15 chocolates) with a client's logo on it. The scans go only to the Mac, never online."
+    },
+    {
+      "key": "test_macaron_signature_box",
+      "name": "Macaron Signature 12 · test box",
+      "base": "macaron_assortment_signature_12",
+      "plan": "box",
+      "folder": "03 Products/1 Year-round/Macarons/Macaron Assortment Signature 12/Test box",
+      "note": "Test run of zCapture on the real Signature macaron box (no client marks). The closed box first; the macarons themselves are scanned as pieces."
+    }
   ]
 }

@@ -5,7 +5,7 @@
 // Build once:   xcrun swiftc -O zc_build.swift -o zc_build
 // Use:          ./zc_build "<scan folder>"                  one scan (the folder that holds originals/)
 //               ./zc_build --all "~/3D Nacrol Application"  every scan that has no model yet
-// Options:      --detail preview|reduced|medium|full|raw   (default full)
+// Options:      --detail preview|reduced|medium|full|raw   (default full)   --faces-only   redo only the face photos
 //               --per-second 2     frames kept per second of video (the sharpest of 3 looked at)
 //               --frames-only      stop before the 3D step   --force   rebuild even if a model exists
 //
@@ -25,7 +25,7 @@ let fm = FileManager.default
 func say(_ s: String) { print(s); fflush(stdout) }
 
 // ---------- options ----------
-var detail = "full", perSecond = 2.0, framesOnly = false, force = false
+var detail = "full", perSecond = 2.0, framesOnly = false, force = false, facesOnly = false
 var targets: [URL] = []
 var argv = Array(CommandLine.arguments.dropFirst())
 func takeValue(_ flag: String) -> String {
@@ -41,6 +41,7 @@ while !argv.isEmpty {
     case "--per-second": perSecond = max(0.5, Double(takeValue(a)) ?? 2)
     case "--frames-only": framesOnly = true
     case "--force": force = true
+    case "--faces-only": facesOnly = true
     case "--all": allRoot = expand(takeValue(a))
     case "-h", "--help":
         say("Usage: zc_build <scan folder> | --all <NACROL folder>  [--detail full] [--per-second 2] [--frames-only] [--force]"); exit(0)
@@ -130,30 +131,65 @@ func extractFrames(_ video: URL, prefix: String, into dir: URL) async throws -> 
     return out
 }
 
-/// Finds the face's four corners and straightens it. Returns a note for the report.
-func straighten(_ src: URL, to dst: URL) -> String {
+/// Size of the product (mm) from the zCapture catalog, used to check each face photo's proportions.
+/// ZC_CATALOG overrides the path; otherwise ../data/catalog.json next to this tool.
+func productSize(_ key: String) -> (w: Double, d: Double, h: Double)? {
+    let env = ProcessInfo.processInfo.environment["ZC_CATALOG"]
+    let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath().deletingLastPathComponent()
+    let path = env ?? exe.deletingLastPathComponent().appendingPathComponent("data/catalog.json").path
+    guard let data = fm.contents(atPath: path), let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let items = j["items"] as? [[String: Any]], let it = items.first(where: { ($0["key"] as? String) == key }),
+          let sz = it["size"] as? [String: Any], let w = sz["w"] as? Double, let d = sz["d"] as? Double, let h = sz["h"] as? Double else { return nil }
+    return (w, d, h)
+}
+
+/// Finds the face in the photo and straightens it. A rectangle is accepted only if its proportions match the face
+/// (within 10%) and, for side faces, it lies the long way across. The busy scan mat and the lid seam produce many
+/// wrong rectangles (first real test, 6 Dec 2026), so without a size nothing is accepted. Returns a note for the report.
+func straighten(_ src: URL, to dst: URL, face: String, size: (w: Double, d: Double, h: Double)?) -> String {
     guard var ci = CIImage(contentsOf: src, options: [.applyOrientationProperty: true]) else { return "could not read" }
     ci = ci.transformed(by: CGAffineTransform(translationX: -ci.extent.origin.x, y: -ci.extent.origin.y))
-    let req = VNDetectRectanglesRequest()
-    req.maximumObservations = 1
-    req.minimumConfidence = 0.5
-    req.minimumAspectRatio = 0.1
-    req.maximumAspectRatio = 1.0
-    req.minimumSize = 0.25
-    req.quadratureTolerance = 35
-    var img = ci, note = "corners not found: kept as taken"
-    if (try? VNImageRequestHandler(ciImage: ci, options: [:]).perform([req])) != nil, let r = req.results?.first,
-       let f = CIFilter(name: "CIPerspectiveCorrection") {
-        let W = ci.extent.width, H = ci.extent.height
-        func v(_ p: CGPoint) -> CIVector { CIVector(x: p.x * W, y: p.y * H) }
-        f.setValue(ci, forKey: kCIInputImageKey)
-        f.setValue(v(r.topLeft), forKey: "inputTopLeft"); f.setValue(v(r.topRight), forKey: "inputTopRight")
-        f.setValue(v(r.bottomLeft), forKey: "inputBottomLeft"); f.setValue(v(r.bottomRight), forKey: "inputBottomRight")
-        if let o = f.outputImage { img = o; note = "straightened (corner confidence " + String(format: "%.2f", Double(r.confidence)) + ")" }
+    guard let sz = size else { return "not used: no size yet to check the face's shape (the scan's colours fill it)" }
+    let expected: Double, side: Bool
+    switch face {
+    case "top", "bottom": expected = max(sz.w, sz.d) / min(sz.w, sz.d); side = false
+    case "front", "back": expected = max(sz.w, sz.h) / min(sz.w, sz.h); side = true
+    default: expected = max(sz.d, sz.h) / min(sz.d, sz.h); side = true
     }
-    guard let cg = CIContext().createCGImage(img, from: img.extent) else { return "could not render" }
+    var found: [VNRectangleObservation] = []
+    for loose in [false, true] {
+        let req = VNDetectRectanglesRequest()
+        req.maximumObservations = loose ? 12 : 3
+        req.minimumConfidence = loose ? 0.0 : 0.5
+        req.minimumAspectRatio = 0.05
+        req.maximumAspectRatio = 1.0
+        req.minimumSize = loose ? 0.05 : 0.2
+        req.quadratureTolerance = loose ? 45 : 35
+        if (try? VNImageRequestHandler(ciImage: ci, options: [:]).perform([req])) != nil { found += req.results ?? [] }
+    }
+    let W = Double(ci.extent.width), H = Double(ci.extent.height)
+    func dist(_ a: CGPoint, _ b: CGPoint) -> Double { hypot(Double(a.x - b.x) * W, Double(a.y - b.y) * H) }
+    var best: VNRectangleObservation? = nil, bestArea = 0.0, bestAspect = 0.0
+    for o in found {
+        let wid = (dist(o.topLeft, o.topRight) + dist(o.bottomLeft, o.bottomRight)) / 2
+        let hei = (dist(o.topLeft, o.bottomLeft) + dist(o.topRight, o.bottomRight)) / 2
+        guard wid > 0, hei > 0 else { continue }
+        let aspect = max(wid, hei) / min(wid, hei)
+        if abs(aspect / expected - 1) > 0.10 { continue }
+        if side && wid < hei { continue }
+        let area = wid * hei / (W * H)
+        if area > bestArea { best = o; bestArea = area; bestAspect = aspect }
+    }
+    guard let r = best, bestArea > 0.03, let f = CIFilter(name: "CIPerspectiveCorrection") else {
+        return "not used: no rectangle with the face's shape (" + String(format: "%.2f", expected) + ":1) found (the scan's colours fill it)"
+    }
+    func v(_ p: CGPoint) -> CIVector { CIVector(x: p.x * CGFloat(W), y: p.y * CGFloat(H)) }
+    f.setValue(ci, forKey: kCIInputImageKey)
+    f.setValue(v(r.topLeft), forKey: "inputTopLeft"); f.setValue(v(r.topRight), forKey: "inputTopRight")
+    f.setValue(v(r.bottomLeft), forKey: "inputBottomLeft"); f.setValue(v(r.bottomRight), forKey: "inputBottomRight")
+    guard let o = f.outputImage, let cg = CIContext().createCGImage(o, from: o.extent) else { return "could not render" }
     do { try writeJPEG(cg, to: dst) } catch { return "could not write" }
-    return note
+    return "straightened (shape " + String(format: "%.2f", bestAspect) + ":1, expected " + String(format: "%.2f", expected) + ":1, " + String(format: "%.0f", bestArea * 100) + "% of the photo)"
 }
 
 // ---------- 3D ----------
@@ -220,7 +256,8 @@ func process(_ scanIn: URL) async {
     let videos = all.filter { ["mov", "mp4", "m4v"].contains($0.pathExtension.lowercased()) }
     let photos = all.filter { ["jpg", "jpeg", "heic", "png"].contains($0.pathExtension.lowercased()) }
 
-    // faces (boxes): straighten each one
+    // faces (boxes): straighten each one, checked against the product's size
+    let size = productSize(key)
     let facesDir = scan.appendingPathComponent("faces")
     var faceNotes: [String: String] = [:]
     for p in photos {
@@ -229,10 +266,18 @@ func process(_ scanIn: URL) async {
         try? fm.createDirectory(at: facesDir, withIntermediateDirectories: true)
         let name = id.hasPrefix("f_") ? String(id.dropFirst(2)) : "inside"
         let dst = facesDir.appendingPathComponent(name + ".jpg")
-        faceNotes[name] = id.hasPrefix("f_") ? straighten(p, to: dst) : ((try? fm.copyItem(at: p, to: dst)) != nil ? "copied" : "not copied")
+        try? fm.removeItem(at: dst)
+        faceNotes[name] = id.hasPrefix("f_") ? straighten(p, to: dst, face: name, size: size) : ((try? fm.copyItem(at: p, to: dst)) != nil ? "copied" : "not copied")
         say("  face \(name): \(faceNotes[name]!)")
     }
     report["faces"] = faceNotes
+    if facesOnly {      // keep everything else from the last build, only the faces are redone
+        let bj = scan.appendingPathComponent("build.json")
+        var old = (try? JSONSerialization.jsonObject(with: Data(contentsOf: bj))) as? [String: Any] ?? [:]
+        old["faces"] = faceNotes
+        if let data = try? JSONSerialization.data(withJSONObject: old, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: bj) }
+        say("  faces redone"); return
+    }
 
     // frames from the walk-around videos
     let framesDir = scan.appendingPathComponent("frames")

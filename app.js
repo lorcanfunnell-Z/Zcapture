@@ -2,7 +2,7 @@
    The app guides the capture and names the files. The 3D model is built later on the Mac (mac/), then brought into Blender.
    Nothing here goes to any server: shots stay on the phone (IndexedDB) until they are shared to the Mac by AirDrop. */
 'use strict';
-const VERSION = 'zcapture-1.3';
+const VERSION = 'zcapture-1.4';
 const C = window.ZC || { items: [], sections: [] };
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -84,7 +84,8 @@ const SHOT = {
   in1: { id: 'in1', type: 'photo', need: false, face: 'inside', title: 'Inside, open', short: 'Inside',
     tips: ['Optional. Open the box and take one photo straight down into it, and the inside of the lid if it is printed (a second photo is fine: take it, then retake this step with "Add another").'] }
 };
-const FACE_TIPS = ['The whole face in the picture with a little table showing all round it: the Mac finds the four corners and straightens it.',
+const FACE_TIPS = ['Take the face photos on a plain table, not the scan mat (its print confuses the corner finder).',
+  'The whole face in the picture with a little table showing all round it: the Mac finds the four corners and straightens it.',
   'No bright reflection on the face: tilt the phone a little if you see one, or turn off the overhead light.', 'Fill the screen with the face as much as you can. No flash.'];
 const PLAN = { food: ['setup', 'c1', 'c2', 'c3', 'c4'], box: ['setup', 'c1', 'c2', 'c3', 'f_top', 'f_front', 'f_back', 'f_left', 'f_right', 'f_bottom', 'in1'] };
 const SETUP_TIPS = {
@@ -94,7 +95,8 @@ const SETUP_TIPS = {
     'Handle the piece with gloves or tongs; brush off loose crumbs or cocoa that should not be there.',
     'Clean the camera lens.'],
   box: ['Soft, even light: by a window with no direct sun, or in a light box. No flash, no torch. Glossy black boxes are the hardest: avoid lamps that make a bright stripe on them.',
-    'Put the box on a printed page (a newspaper is ideal) on a clear table, with room to walk all round it.',
+    'Stand the box on something smaller than it (a jar lid, a small cup) on the scan mat, so the walls are clear right down to the bottom edge.',
+    'Light from the sides as well as above: walls filmed in shadow come out too dark.',
     'Close the box properly. Wipe fingerprints and dust off it.',
     'If the box carries a client\'s logo or text, the scans stay in-house: they go only to the Mac, never online.',
     'Clean the camera lens.']

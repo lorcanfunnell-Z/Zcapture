@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 DATA = os.path.join(REPO, 'data')
 SIZES = os.path.join(DATA, 'sizes.csv')
-COLS = ['key', 'kind', 'section', 'name', 'width_mm', 'depth_mm', 'height_mm', 'source', 'note']
+COLS = ['key', 'kind', 'section', 'name', 'width_mm', 'depth_mm', 'height_mm', 'lid_mm', 'source', 'note']   # lid_mm: optional, top of the closed lid down to where it opens
 
 # same folder-name rule as NACROL's 05 3D Library/_tools/build_from_app.py
 safe = lambda s: re.sub(r'\s+', ' ', s.replace('&', 'and').replace('%', ' percent').replace('/', '-').replace(':', '')).strip()
@@ -124,6 +124,7 @@ def import_sizes(path, unit, base_rows, existing):
                 return h
     c_key, c_name = col('key'), col('name', 'nom', 'product', 'produit', 'article')
     c_w, c_d, c_h = col('width', 'largeur', 'w', 'l'), col('depth', 'profondeur', 'd', 'p'), col('height', 'hauteur', 'h')
+    c_lid = col('lid', 'couvercle')
     if not (c_w and c_d and c_h and (c_key or c_name)):
         sys.exit('Could not find the columns. Found: %s' % head)
     if not unit:
@@ -149,7 +150,9 @@ def import_sizes(path, unit, base_rows, existing):
         if not tgt:
             unmatched.append(k or nm); continue
         row = existing.setdefault(tgt['key'], dict(tgt))
-        for c, out in ((c_w, 'width_mm'), (c_d, 'depth_mm'), (c_h, 'height_mm')):
+        for c, out in ((c_w, 'width_mm'), (c_d, 'depth_mm'), (c_h, 'height_mm'), (c_lid, 'lid_mm')):
+            if not c:
+                continue
             v = num(rec.get(c))
             if v is not None:
                 row[out] = ('%.1f' % (v * f)).rstrip('0').rstrip('.')
@@ -183,6 +186,8 @@ def main():
         dims = [num(r.get(c)) for c in ('width_mm', 'depth_mm', 'height_mm')]
         if all(d for d in dims):
             sizes[r['key']] = {'w': dims[0], 'd': dims[1], 'h': dims[2], 'source': r.get('source') or ''}
+            if num(r.get('lid_mm')):
+                sizes[r['key']]['lid'] = num(r.get('lid_mm'))
     for it in items:
         it['size'] = sizes.get(it.get('sizekey', it['key']))
     cat = {'updated': datetime.datetime.now().strftime('%Y-%m-%d %H:%M'), 'from': os.path.basename(src),
